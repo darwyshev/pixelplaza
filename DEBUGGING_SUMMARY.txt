@@ -1,0 +1,138 @@
+CUSTOM URL - SERVER ERROR DEBUGGING ✅
+
+MASALAH:
+────────
+✅ Database berubah (custom_url tersimpan)
+❌ Tampilan error: "Server error - hubungi admin jika masalah berlanjut"
+
+MENGAPA?
+────────
+1. Database berhasil update (controller berjalan)
+2. Tapi JavaScript catch error
+3. Berarti server return HTML atau error response
+
+SOLUSI YANG DIIMPLEMENTASIKAN:
+──────────────────────────────
+
+1. ENHANCED CONTROLLER (PenjualsController.php)
+   ✅ Added try-catch for ValidationException
+   ✅ Added try-catch for generic Exception
+   ✅ Added user existence check
+   ✅ Added update result check
+   ✅ Added detailed error logging with \Log::error()
+   ✅ Always return JSON for AJAX
+
+2. ENHANCED JAVASCRIPT (my-lynk.blade.php)
+   ✅ Added response status logging
+   ✅ Added content-type validation
+   ✅ Added response data logging
+   ✅ Added error stack trace logging
+   ✅ Better error message detection
+   ✅ Console logging di setiap tahap
+
+3. DEBUG PAGE (public/debug-custom-url.html)
+   ✅ Check system info
+   ✅ Check CSRF token
+   ✅ Check API endpoint
+   ✅ Test update with detailed logging
+   ✅ Real-time console output
+
+CARA MENGGUNAKAN DEBUG PAGE:
+───────────────────────────
+
+1. Buka: http://your-site/debug-custom-url.html
+2. Page otomatis cek system info
+3. Click "Check CSRF Token" → lihat apakah token ada
+4. Click "Check API" → lihat apakah endpoint defined
+5. Masukkan test URL (e.g., "debug-123")
+6. Click "Test Update"
+7. Lihat console output detail
+8. Screenshot output
+9. Kirim ke saya untuk debug
+
+OUTPUT YANG AKAN KELIHATAN:
+──────────────────────────
+
+Success Case:
+  [12:34:56] Response Status: 200 OK
+  [12:34:56] Content-Type: application/json
+  [12:34:56] Response Data: {"success":true,"custom_url":"debug-123"}
+  [12:34:56] ✅ Success! URL updated
+
+Error Case:
+  [12:34:56] Response Status: 422
+  [12:34:56] Content-Type: application/json
+  [12:34:56] Response Data: {"success":false,"errors":{"custom_url":["URL sudah digunakan"]}}
+  [12:34:56] ❌ Server returned success=false
+
+HTML Response Error:
+  [12:34:56] Response Status: 500
+  [12:34:56] Content-Type: text/html
+  [12:34:56] ⚠️ Expected JSON but got: text/html
+  [12:34:56] Response (first 100 chars): <!DOCTYPE html><html>...
+  [12:34:56] ❌ Server returned non-JSON response
+
+BROWSER CONSOLE JUGA LOGGING:
+─────────────────────────────
+
+F12 → Console tab akan menunjukkan:
+  [INFO] Checking system info...
+  [INFO] System: Chrome 120, Windows 10
+  [SUCCESS] CSRF Token: abc123...
+  [INFO] Response Status: 200
+  [SUCCESS] URL updated
+
+KALO MASIH ERROR:
+─────────────────
+
+1. Check Browser Console (F12)
+2. Look for error messages
+3. Check Server Log: storage/logs/laravel.log
+4. Run debug page test
+5. Screenshot console output
+6. Tell me what error appears
+
+FILES UPDATED:
+──────────────
+
+1. app/Http/Controllers/PenjualsController.php
+   - Better exception handling
+   - Error logging
+
+2. resources/views/my-lynk.blade.php
+   - Console logging at each step
+   - Better error detection
+
+3. public/debug-custom-url.html (NEW)
+   - Complete debugging page
+   - Automatic system checks
+   - Test with detailed output
+
+EXPECTED BEHAVIOR NOW:
+──────────────────────
+
+✅ Input valid URL
+   → Success, URL updates, modal closes
+
+✅ Input invalid URL (too short, etc)
+   → Show error message, modal stays open
+
+✅ URL already taken
+   → Show "URL sudah digunakan", modal stays open
+
+✅ Server error
+   → Show "Server error - silakan coba lagi"
+   → Check logs for details
+
+NEXT STEP:
+──────────
+
+1. Coba save custom URL lagi
+2. Check console output (F12)
+3. Jika masih error:
+   a. Run debug page test
+   b. Screenshot console
+   c. Tell me exact error
+   d. I debug further
+
+STATUS: ✅ READY TO TEST

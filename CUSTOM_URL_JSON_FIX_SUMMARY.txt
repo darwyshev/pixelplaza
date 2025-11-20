@@ -1,0 +1,44 @@
+CUSTOM URL - JSON ERROR FIX ✅
+
+ERROR YANG FIXED:
+─────────────────
+❌ "Terjadi kesalahan: Unexpected token '<', "<!DOCTYPE "... is not valid JSON"
+
+ROOT CAUSE:
+───────────
+Server return HTML error page (dari ValidationException) bukan JSON response
+
+SOLUTION IMPLEMENTED:
+────────────────────
+
+1. CONTROLLER (PenjualsController.php)
+   ✅ Added try-catch untuk ValidationException
+   ✅ Return JSON response untuk validation errors
+   ✅ Added catch untuk generic Exception
+   ✅ Always return JSON untuk AJAX requests
+
+2. JAVASCRIPT (my-lynk.blade.php)
+   ✅ Check content-type SEBELUM parse JSON
+   ✅ Validate response adalah JSON object
+   ✅ Better error messages
+   ✅ Console logging untuk debugging
+
+HASIL:
+──────
+✅ Validation errors sekarang return JSON (422 status)
+✅ JavaScript check content-type sebelum parse
+✅ User lihat error message yang jelas
+✅ No more "Unexpected token" errors
+
+FILES CHANGED:
+──────────────
+1. app/Http/Controllers/PenjualsController.php
+   - Added try-catch blocks
+   - Return JSON untuk validation errors
+
+2. resources/views/my-lynk.blade.php
+   - Added content-type check
+   - Added JSON validation
+   - Improved error handling
+
+STATUS: ✅ FIXED

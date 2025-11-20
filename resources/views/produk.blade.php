@@ -1,0 +1,412 @@
+@extends('layouts.app')
+
+@section('content')
+    
+<body class="bg-light">
+    
+
+    <!-- Breadcrumb -->
+    <div class="bg-white border-bottom">
+        <div class="container">
+            <nav aria-label="breadcrumb" class="py-3">
+                <ol class="breadcrumb mb-0">
+                    <li class="breadcrumb-item"><a href="#" class="text-decoration-none">Beranda</a></li>
+                    <li class="breadcrumb-item active" aria-current="page">Semua Toko</li>
+                </ol>
+            </nav>
+        </div>
+    </div>
+
+    <!-- Filter Section -->
+    <div class="bg-white border-bottom">
+        <div class="container py-3">
+            <div class="row g-3 align-items-center">
+                <div class="col-md-8">
+                    <div class="row g-2">
+                        <div class="col-md-3">
+                            <select class="form-select form-select-sm" id="categoryFilter">
+                                <option value="">Semua Kategori</option>
+                                <option value="E-book">E-book Digital</option>
+                                <option value="Template">Template Design</option>
+                                <option value="Kelas Online">Kelas Online</option>
+                                <option value="Worksheet">Worksheet Anak</option>
+                                <option value="Preset">Preset Foto</option>
+                                <option value="Desain">Desain Grafis</option>
+                            </select>
+                        </div>
+                        <div class="col-md-3">
+                            <select class="form-select form-select-sm" id="locationFilter">
+                                <option value="">Semua Lokasi</option>
+                                <option value="Jakarta">Jakarta</option>
+                                <option value="Bandung">Bandung</option>
+                                <option value="Surabaya">Surabaya</option>
+                                <option value="Yogyakarta">Yogyakarta</option>
+                                <option value="Medan">Medan</option>
+                                <option value="Malang">Malang</option>
+                            </select>
+                        </div>
+                        <div class="col-md-3">
+                            <select class="form-select form-select-sm" id="ratingFilter">
+                                <option value="">Semua Rating</option>
+                                <option value="5">5 Bintang</option>
+                                <option value="4">4+ Bintang</option>
+                                <option value="3">3+ Bintang</option>
+                            </select>
+                        </div>
+                        <div class="col-md-3">
+                            <select class="form-select form-select-sm" id="verificationFilter">
+                                <option value="">Semua Toko</option>
+                                <option value="verified">Terverifikasi</option>
+                                <option value="official">Official Store</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="d-flex justify-content-end">
+                        <div class="btn-group" role="group">
+                            <button type="button" class="btn btn-sm btn-outline-secondary active" id="gridView">
+                                <i class="bi bi-grid"></i> Grid
+                            </button>
+                            <button type="button" class="btn btn-sm btn-outline-secondary" id="listView">
+                                <i class="bi bi-list"></i> List
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Results Header -->
+    <div class="bg-white border-bottom">
+        <div class="container py-3">
+            <div class="d-flex justify-content-between align-items-center">
+                <small class="text-muted">
+                    Menampilkan <span id="resultCount">24</span> dari <span id="totalCount">456</span> toko
+                </small>
+                <select class="form-select form-select-sm" style="width: auto;" id="sortSelect">
+                    <option value="relevant">Paling Relevan</option>
+                    <option value="newest">Terbaru</option>
+                    <option value="rating">Rating Tertinggi</option>
+                    <option value="products">Produk Terbanyak</option>
+                    <option value="sales">Penjualan Tertinggi</option>
+                </select>
+            </div>
+        </div>
+    </div>
+
+    <!-- Stores Section -->
+    <div class="container py-4">
+        <div class="row g-4" id="storesGrid">
+            <!-- Stores will be generated by JavaScript -->
+        </div>
+
+        <!-- Pagination -->
+        <nav aria-label="Page navigation" class="mt-5">
+            <ul class="pagination justify-content-center">
+                <li class="page-item">
+                    <a class="page-link" href="#" id="prevBtn">
+                        <i class="bi bi-chevron-left"></i> Sebelumnya
+                    </a>
+                </li>
+                <li class="page-item active"><a class="page-link" href="#">1</a></li>
+                <li class="page-item"><a class="page-link" href="#">2</a></li>
+                <li class="page-item"><a class="page-link" href="#">3</a></li>
+                <li class="page-item"><a class="page-link" href="#">4</a></li>
+                <li class="page-item"><a class="page-link" href="#">5</a></li>
+                <li class="page-item disabled"><span class="page-link">...</span></li>
+                <li class="page-item"><a class="page-link" href="#">19</a></li>
+                <li class="page-item">
+                    <a class="page-link" href="#" id="nextBtn">
+                        Selanjutnya <i class="bi bi-chevron-right"></i>
+                    </a>
+                </li>
+            </ul>
+        </nav>
+    </div>
+
+    <!-- Bootstrap 5 JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    
+    <script>
+        // Sample stores data
+        const stores = [
+            {
+                id: 1,
+                name: "Digital Expert",
+                category: "E-book",
+                location: "Jakarta",
+                rating: 4.9,
+                reviews: 1284,
+                products: 156,
+                sales: 2340,
+                joined: "2 tahun lalu",
+                avatar: "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=80&h=80&fit=crop&crop=face",
+                cover: "https://images.unsplash.com/photo-1556075798-4825dfaaf498?w=300&h=120&fit=crop",
+                badges: ["verified", "bestseller"],yyyy
+                jjjjjjjjjjjjjjjjjjjj
+                description: "Spesialis e-book digital marketing dan bisnis online",
+                slug: "katalog"
+            },
+            
+          
+        ];
+
+        let currentView = 'grid';
+        let filteredStores = [...stores];
+
+        // Initialize page
+        function init() {
+            renderStores();
+            setupEventListeners();
+        }
+
+        // Render stores
+        function renderStores() {
+            const grid = document.getElementById('storesGrid');
+            const isListView = currentView === 'list';
+            
+            grid.innerHTML = filteredStores.map(store => {
+                const colClass = isListView ? 'col-12' : 'col-lg-4 col-md-6 col-sm-12';
+                const cardClass = isListView ? 'd-flex' : '';
+                
+                return `
+                    <div class="${colClass}">
+                        <div class="card h-100 ${cardClass} border-0 shadow-sm" style="cursor: pointer; transition: all 0.3s ease;" 
+                             onclick="navigateToStore('${store.slug}')"
+                             onmouseover="this.style.transform='translateY(-4px)'; this.style.boxShadow='0 8px 25px rgba(0,0,0,0.15)'"
+                             onmouseout="this.style.transform='translateY(0)'; this.style.boxShadow='0 2px 10px rgba(0,0,0,0.1)'">
+                            ${isListView ? `
+                                <div class="row g-0">
+                                    <div class="col-md-4">
+                                        <div class="position-relative">
+                                            <img src="${store.cover}" alt="${store.name}" class="img-fluid rounded-start" style="height: 200px; object-fit: cover;">
+                                            <div class="position-absolute top-0 start-0 m-2">
+                                                <img src="${store.avatar}" alt="${store.name}" class="rounded-circle border border-white border-2" style="width: 60px; height: 60px; object-fit: cover;">
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-8">
+                                        <div class="card-body">
+                                            <div class="d-flex justify-content-between align-items-start mb-2">
+                                                <div>
+                                                    <h5 class="card-title mb-1">${store.name}</h5>
+                                                    <span class="badge bg-primary bg-opacity-10 text-primary">${store.category}</span>
+                                                </div>
+                                                <div class="text-end">
+                                                    ${store.badges.map(badge => `<span class="badge bg-${getBadgeColor(badge)} me-1">${getBadgeText(badge)}</span>`).join('')}
+                                                </div>
+                                            </div>
+                                            <p class="card-text text-muted small mb-2">${store.description}</p>
+                                            <div class="row text-muted small mb-2">
+                                                <div class="col-6">
+                                                    <i class="bi bi-geo-alt text-primary"></i> ${store.location}
+                                                </div>
+                                                <div class="col-6">
+                                                    <i class="bi bi-clock text-primary"></i> ${store.joined}
+                                                </div>
+                                            </div>
+                                            <div class="d-flex justify-content-between align-items-center">
+                                                <div>
+                                                    <span class="text-warning">★</span>
+                                                    <span class="fw-bold">${store.rating}</span>
+                                                    <span class="text-muted small">(${store.reviews})</span>
+                                                </div>
+                                                <div class="text-muted small">
+                                                    ${store.products} produk • ${store.sales}+ terjual
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            ` : `
+                                <div class="position-relative">
+                                    <img src="${store.cover}" alt="${store.name}" class="card-img-top" style="height: 150px; object-fit: cover;">
+                                    <div class="position-absolute top-0 end-0 m-2">
+                                        ${store.badges.map(badge => `<span class="badge bg-${getBadgeColor(badge)} me-1">${getBadgeText(badge)}</span>`).join('')}
+                                    </div>
+                                    <div class="position-absolute bottom-0 start-0 m-3">
+                                        <img src="${store.avatar}" alt="${store.name}" class="rounded-circle border border-white border-3" style="width: 60px; height: 60px; object-fit: cover;">
+                                    </div>
+                                </div>
+                                <div class="card-body">
+                                    <div class="d-flex justify-content-between align-items-start mb-2">
+                                        <div>
+                                            <h5 class="card-title mb-1">${store.name}</h5>
+                                            <span class="badge bg-primary bg-opacity-10 text-primary">${store.category}</span>
+                                        </div>
+                                    </div>
+                                    <p class="card-text text-muted small mb-2">${store.description}</p>
+                                    <div class="row text-muted small mb-2">
+                                        <div class="col-6">
+                                            <i class="bi bi-geo-alt text-primary"></i> ${store.location}
+                                        </div>
+                                        <div class="col-6">
+                                            <i class="bi bi-clock text-primary"></i> ${store.joined}
+                                        </div>
+                                    </div>
+                                    <div class="d-flex justify-content-between align-items-center">
+                                        <div>
+                                            <span class="text-warning">★</span>
+                                            <span class="fw-bold">${store.rating}</span>
+                                            <span class="text-muted small">(${store.reviews})</span>
+                                        </div>
+                                        <div class="text-muted small">
+                                            ${store.products} produk
+                                        </div>
+                                    </div>
+                                    <div class="text-center text-muted small mt-2">
+                                        ${store.sales}+ terjual
+                                    </div>
+                                </div>
+                            `}
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        // Navigate to store detail
+        function navigateToStore(slug) {
+            window.location.href = "/toko/" + slug;
+        }
+
+        // Get badge color
+        function getBadgeColor(badge) {
+            const colors = {
+                'verified': 'success',
+                'official': 'primary',
+                'trending': 'warning',
+                'bestseller': 'danger'
+            };
+            return colors[badge] || 'secondary';
+        }
+
+        // Get badge text
+        function getBadgeText(badge) {
+            const texts = {
+                'verified': 'Terverifikasi',
+                'official': 'Official',
+                'trending': 'Trending',
+                'bestseller': 'Best Seller'
+            };
+            return texts[badge] || badge;
+        }
+
+        // Setup event listeners
+        function setupEventListeners() {
+            // View toggle
+            document.getElementById('gridView').addEventListener('click', () => {
+                currentView = 'grid';
+                document.getElementById('gridView').classList.add('active');
+                document.getElementById('listView').classList.remove('active');
+                renderStores();
+            });
+
+            document.getElementById('listView').addEventListener('click', () => {
+                currentView = 'list';
+                document.getElementById('listView').classList.add('active');
+                document.getElementById('gridView').classList.remove('active');
+                renderStores();
+            });
+
+            // Search
+            document.getElementById('searchInput').addEventListener('input', (e) => {
+                const query = e.target.value.toLowerCase();
+                filteredStores = stores.filter(store => 
+                    store.name.toLowerCase().includes(query) ||
+                    store.description.toLowerCase().includes(query) ||
+                    store.category.toLowerCase().includes(query)
+                );
+                renderStores();
+                updateResultCount();
+            });
+
+            // Category filter
+            document.getElementById('categoryFilter').addEventListener('change', (e) => {
+                applyFilters();
+            });
+
+            // Location filter
+            document.getElementById('locationFilter').addEventListener('change', (e) => {
+                applyFilters();
+            });
+
+            // Rating filter
+            document.getElementById('ratingFilter').addEventListener('change', (e) => {
+                applyFilters();
+            });
+
+            // Verification filter
+            document.getElementById('verificationFilter').addEventListener('change', (e) => {
+                applyFilters();
+            });
+
+            // Sort
+            document.getElementById('sortSelect').addEventListener('change', (e) => {
+                const sortBy = e.target.value;
+                sortStores(sortBy);
+                renderStores();
+            });
+        }
+
+        // Apply all filters
+        function applyFilters() {
+            const category = document.getElementById('categoryFilter').value;
+            const location = document.getElementById('locationFilter').value;
+            const rating = document.getElementById('ratingFilter').value;
+            const verification = document.getElementById('verificationFilter').value;
+            
+            filteredStores = stores.filter(store => {
+                let match = true;
+                
+                if (category && store.category !== category) match = false;
+                if (location && store.location !== location) match = false;
+                if (rating && store.rating < parseInt(rating)) match = false;
+                if (verification) {
+                    if (verification === 'verified' && !store.badges.includes('verified')) match = false;
+                    if (verification === 'official' && !store.badges.includes('official')) match = false;
+                }
+                
+                return match;
+            });
+            
+            renderStores();
+            updateResultCount();
+        }
+
+        // Sort stores
+        function sortStores(sortBy) {
+            switch(sortBy) {
+                case 'rating':
+                    filteredStores.sort((a, b) => b.rating - a.rating);
+                    break;
+                case 'products':
+                    filteredStores.sort((a, b) => b.products - a.products);
+                    break;
+                case 'sales':
+                    filteredStores.sort((a, b) => b.sales - a.sales);
+                    break;
+                case 'newest':
+                    filteredStores.sort((a, b) => {
+                        const aYears = parseInt(a.joined.split(' ')[0]);
+                        const bYears = parseInt(b.joined.split(' ')[0]);
+                        return aYears - bYears;
+                    });
+                    break;
+                default:
+                    filteredStores.sort((a, b) => a.id - b.id);
+            }
+        }
+
+        // Update result count
+        function updateResultCount() {
+            document.getElementById('resultCount').textContent = filteredStores.length;
+        }
+
+        // Initialize when page loads
+        document.addEventListener('DOMContentLoaded', init);
+    </script>
+    </body>
+@endsection

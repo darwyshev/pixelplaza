@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Custom URL Test - After Route Fix</title>
+    <style>
+        body { font-family: Arial; max-width: 600px; margin: 50px auto; }
+        .status { padding: 10px; margin: 10px 0; border-radius: 4px; }
+        .success { background: #d4edda; color: #155724; }
+        .error { background: #f8d7da; color: #721c24; }
+        .info { background: #d1ecf1; color: #0c5460; }
+        button { padding: 10px 20px; cursor: pointer; }
+        input { padding: 8px; width: 300px; }
+        textarea { width: 100%; height: 200px; font-family: monospace; }
+    </style>
+</head>
+<body>
+    <h1>Custom URL Feature Test</h1>
+    <p>Testing the custom URL save functionality after route fix</p>
+
+    <h2>Step 1: Verify Route is Accessible</h2>
+    <button onclick="testEndpoint()">Test Endpoint</button>
+    <div id="endpointStatus"></div>
+
+    <h2>Step 2: Test Custom URL Save (Requires Authentication)</h2>
+    <div>
+        <label>Custom URL:</label><br>
+        <input type="text" id="customUrl" placeholder="e.g., my-store-001">
+    </div>
+    <button onclick="testSave()">Save Custom URL</button>
+    <div id="saveStatus"></div>
+
+    <h2>Response Details</h2>
+    <textarea id="responseDetails" readonly></textarea>
+
+    <script>
+        async function testEndpoint() {
+            const status = document.getElementById('endpointStatus');
+            status.innerHTML = '<div class="info">Testing route accessibility...</div>';
+            
+            try {
+                // First, get CSRF token
+                const response = await fetch(window.location.origin + '/penjuals/create');
+                const csrfMatch = (await response.text()).match(/csrf-token.*content="([^"]+)"/);
+                const csrfToken = csrfMatch ? csrfMatch[1] : null;
+
+                if (!csrfToken) {
+                    status.innerHTML += '<div class="error">❌ CSRF token not found. Are you logged in?</div>';
+                    return;
+                }
+
+                status.innerHTML += '<div class="success">✅ CSRF token found: ' + csrfToken.substring(0, 20) + '...</div>';
+
+                // Now test the endpoint
+                const testResponse = await fetch(window.location.origin + '/penjuals/update-url', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'X-CSRF-TOKEN': csrfToken
+                    },
+                    body: JSON.stringify({ custom_url: 'test-validation' })
+                });
+
+                const data = await testResponse.json();
+                document.getElementById('responseDetails').value = JSON.stringify(data, null, 2);
+
+                if (testResponse.ok || testResponse.status === 422) {
+                    status.innerHTML += '<div class="success">✅ Endpoint is accessible!</div>';
+                    status.innerHTML += '<div class="info">Status: ' + testResponse.status + '</div>';
+                } else {
+                    status.innerHTML += '<div class="error">❌ Endpoint error: ' + testResponse.status + '</div>';
+                }
+            } catch (error) {
+                status.innerHTML = '<div class="error">❌ Error: ' + error.message + '</div>';
+                document.getElementById('responseDetails').value = error.stack;
+            }
+        }
+
+        async function testSave() {
+            const customUrl = document.getElementById('customUrl').value;
+            const status = document.getElementById('saveStatus');
+
+            if (!customUrl) {
+                status.innerHTML = '<div class="error">❌ Please enter a custom URL</div>';
+                return;
+            }
+
+            status.innerHTML = '<div class="info">Saving custom URL...</div>';
+
+            try {
+                // Get CSRF token from meta tag if it exists, or from form
+                let csrfToken = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content');
+                
+                if (!csrfToken) {
+                    const response = await fetch(window.location.origin + '/penjuals/create');
+                    const csrfMatch = (await response.text()).match(/csrf-token.*content="([^"]+)"/);
+                    csrfToken = csrfMatch ? csrfMatch[1] : null;
+                }
+
+                if (!csrfToken) {
+                    status.innerHTML = '<div class="error">❌ CSRF token not found. Are you logged in?</div>';
+                    return;
+                }
+
+                const response = await fetch(window.location.origin + '/penjuals/update-url', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'X-CSRF-TOKEN': csrfToken
+                    },
+                    body: JSON.stringify({ custom_url: customUrl })
+                });
+
+                const data = await response.json();
+                document.getElementById('responseDetails').value = JSON.stringify(data, null, 2);
+
+                if (data.success === true) {
+                    status.innerHTML = '<div class="success">✅ Custom URL saved successfully!</div>';
+                    status.innerHTML += '<div class="info">New URL: ' + (data.full_url || data.custom_url) + '</div>';
+                } else if (data.errors) {
+                    let errorMsg = 'Validation errors:<br>';
+                    for (const field in data.errors) {
+                        errorMsg += '• ' + data.errors[field].join('<br>') + '<br>';
+                    }
+                    status.innerHTML = '<div class="error">❌ ' + errorMsg + '</div>';
+                } else {
+                    status.innerHTML = '<div class="error">❌ Error: ' + (data.message || 'Unknown error') + '</div>';
+                }
+            } catch (error) {
+                status.innerHTML = '<div class="error">❌ Error: ' + error.message + '</div>';
+                document.getElementById('responseDetails').value = error.stack;
+            }
+        }
+
+        // Auto-test on page load
+        window.onload = () => {
+            document.getElementById('endpointStatus').innerHTML = '<div class="info">Page loaded. Click "Test Endpoint" to verify the route is working.</div>';
+        };
+    </script>
+</body>
+</html>

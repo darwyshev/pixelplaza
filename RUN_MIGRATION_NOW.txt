@@ -1,0 +1,102 @@
+⚠️ URGENT: JALANKAN MIGRATION SEKARANG
+
+════════════════════════════════════════════════════════════════════════════
+
+ERROR YANG TERJADI:
+──────────────────
+SQLSTATE[42S22]: Column not found: 1054 Unknown column 'is_suspended'
+
+PENYEBAB:
+─────────
+❌ Kolom database belum ada
+❌ Migration belum dijalankan
+
+SOLUSI:
+───────
+✅ Jalankan migration untuk menambah kolom suspend
+
+════════════════════════════════════════════════════════════════════════════
+
+🚀 LANGKAH CEPAT (Copy-Paste):
+
+1. Buka terminal di root project
+2. Jalankan command ini:
+
+   php artisan migrate
+
+3. Tunggu sampai selesai
+4. Lihat output terakhir harus: "Migrated: ..." (dengan nama file migration)
+
+════════════════════════════════════════════════════════════════════════════
+
+🔍 VERIFIKASI MIGRATION BERHASIL:
+
+Cara 1 - Lihat status migration:
+   $ php artisan migrate:status
+   
+   Harus ada baris:
+   2025_11_18_000000_add_suspension_reason_to_users_table    Ran
+
+Cara 2 - Check kolom di database:
+   $ php artisan tinker
+   > \Illuminate\Support\Facades\Schema::getColumnListing('users')
+   
+   Output harus include: is_suspended, suspended_until, suspended_at, etc
+
+Cara 3 - Langsung query database (MySQL):
+   mysql> DESCRIBE users;
+   
+   Harus terlihat kolom:
+   - is_suspended (tinyint)
+   - suspended_until (timestamp)
+   - suspended_at (timestamp)
+   - suspended_by (bigint)
+   - suspension_reason (text)
+
+════════════════════════════════════════════════════════════════════════════
+
+JIKA ADA ERROR SAAT MIGRATE:
+
+1. Jika error "already exist" atau "duplicate":
+   $ php artisan migrate:rollback --step=1
+   $ php artisan migrate
+
+2. Jika error "table users tidak ada":
+   $ php artisan migrate:fresh
+   $ php artisan migrate
+
+3. Jika masih error:
+   Check file: database/migrations/2025_11_18_000000_add_suspension_reason_to_users_table.php
+   Pastikan syntax PHP benar
+
+════════════════════════════════════════════════════════════════════════════
+
+SETELAH MIGRATION BERHASIL:
+
+1. Clear cache:
+   $ php artisan cache:clear
+   $ php artisan config:clear
+
+2. Test suspend lagi dari admin panel:
+   - Admin > Daftar Penjuals
+   - Click detail seller
+   - Kelola > Suspend
+   - Pilih durasi & alasan
+   - Click "Suspend"
+   
+   ✅ Harus berhasil tanpa error column not found
+
+════════════════════════════════════════════════════════════════════════════
+
+📝 CATATAN PENTING:
+
+- Migration hanya perlu dijalankan SEKALI
+- Jangan jalankan dua kali (database akan error)
+- Jika sudah success, tidak perlu jalankan lagi
+
+════════════════════════════════════════════════════════════════════════════
+
+Sudah clear? Jalankan: php artisan migrate
+Lalu coba suspend penjual lagi! 🚀
+
+════════════════════════════════════════════════════════════════════════════
