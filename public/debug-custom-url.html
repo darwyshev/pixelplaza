@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Custom URL Debug Test</title>
+    <style>
+        body { font-family: Arial; margin: 20px; background: #f5f5f5; }
+        .container { max-width: 800px; margin: 0 auto; background: white; padding: 20px; border-radius: 5px; }
+        h1 { color: #333; }
+        .section { margin: 20px 0; padding: 15px; border: 1px solid #ddd; border-radius: 3px; }
+        .section h2 { margin-top: 0; color: #0066cc; }
+        button { padding: 10px 20px; background: #007bff; color: white; border: none; cursor: pointer; border-radius: 3px; }
+        button:hover { background: #0056b3; }
+        .console-output { background: #1e1e1e; color: #00ff00; padding: 10px; border-radius: 3px; font-family: monospace; font-size: 12px; max-height: 300px; overflow-y: auto; }
+        .log-info { color: #0099ff; }
+        .log-success { color: #00ff00; }
+        .log-error { color: #ff6600; }
+        .log-warning { color: #ffff00; }
+        input { padding: 10px; border: 1px solid #ccc; border-radius: 3px; width: 200px; }
+        .status { padding: 10px; margin: 10px 0; border-radius: 3px; }
+        .status.success { background: #d4edda; color: #155724; }
+        .status.error { background: #f8d7da; color: #721c24; }
+        .status.info { background: #d1ecf1; color: #0c5460; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🔧 Custom URL Debug Test</h1>
+        
+        <div class="section">
+            <h2>1. System Info</h2>
+            <button onclick="checkSystemInfo()">Check System</button>
+            <div id="sysInfo"></div>
+        </div>
+        
+        <div class="section">
+            <h2>2. CSRF Token Check</h2>
+            <button onclick="checkCSRFToken()">Check CSRF Token</button>
+            <div id="csrfInfo"></div>
+        </div>
+        
+        <div class="section">
+            <h2>3. API Endpoint Check</h2>
+            <button onclick="checkAPIEndpoint()">Check API</button>
+            <div id="apiInfo"></div>
+        </div>
+        
+        <div class="section">
+            <h2>4. Custom URL Update Test</h2>
+            <input type="text" id="testUrl" placeholder="Enter test URL" value="debug-test">
+            <button onclick="testUpdateURL()">Test Update</button>
+            <div id="testResult"></div>
+        </div>
+        
+        <div class="section">
+            <h2>5. Console Output</h2>
+            <button onclick="clearConsole()">Clear</button>
+            <div id="debugConsole" class="console-output"></div>
+        </div>
+        
+        <div class="section">
+            <h2>6. Database Check</h2>
+            <button onclick="checkDatabase()">Check DB</button>
+            <div id="dbInfo"></div>
+        </div>
+    </div>
+
+    <script>
+        const debugLog = [];
+        
+        function log(message, type = 'info') {
+            const timestamp = new Date().toLocaleTimeString();
+            const prefix = `[${timestamp}]`;
+            const colorClass = `log-${type}`;
+            const logEntry = `<div class="${colorClass}">${prefix} ${message}</div>`;
+            debugLog.push(logEntry);
+            
+            const console = document.getElementById('debugConsole');
+            console.innerHTML += logEntry;
+            console.scrollTop = console.scrollHeight;
+            
+            // Also log to browser console
+            console.log(`[${type.toUpperCase()}] ${message}`);
+        }
+        
+        function clearConsole() {
+            debugLog.length = 0;
+            document.getElementById('debugConsole').innerHTML = '';
+        }
+        
+        function checkSystemInfo() {
+            log('Checking system info...', 'info');
+            
+            const info = {
+                'User Agent': navigator.userAgent,
+                'Current URL': window.location.href,
+                'Hostname': window.location.hostname,
+                'Protocol': window.location.protocol,
+                'Document Ready': document.readyState,
+            };
+            
+            let html = '<div class="status info">';
+            for (let [key, value] of Object.entries(info)) {
+                html += `<strong>${key}:</strong> ${value}<br>`;
+                log(`${key}: ${value}`, 'info');
+            }
+            html += '</div>';
+            
+            document.getElementById('sysInfo').innerHTML = html;
+        }
+        
+        function checkCSRFToken() {
+            log('Checking CSRF token...', 'info');
+            
+            // Check meta tag
+            const csrfMeta = document.querySelector('meta[name="csrf-token"]');
+            const csrfInput = document.querySelector('input[name="_token"]');
+            const csrfValue = csrfMeta ? csrfMeta.getAttribute('content') : (csrfInput ? csrfInput.value : 'NOT FOUND');
+            
+            let html = '<div class="status ';
+            if (csrfValue && csrfValue !== 'NOT FOUND') {
+                html += 'success">✅ CSRF Token Found';
+                log(`CSRF Token: ${csrfValue.substring(0, 20)}...`, 'success');
+            } else {
+                html += 'error">❌ CSRF Token NOT Found';
+                log('CSRF Token: NOT FOUND', 'error');
+            }
+            html += '<br><strong>Token:</strong> ' + csrfValue + '</div>';
+            
+            document.getElementById('csrfInfo').innerHTML = html;
+        }
+        
+        function checkAPIEndpoint() {
+            log('Checking API endpoint...', 'info');
+            
+            const endpoint = document.getElementById('customizeUrlForm')?.action || 'NOT FOUND';
+            let html = '<div class="status ';
+            
+            if (endpoint && endpoint !== 'NOT FOUND') {
+                html += 'success">✅ API Endpoint Found';
+                log(`API Endpoint: ${endpoint}`, 'success');
+            } else {
+                html += 'error">❌ API Endpoint NOT Found';
+                log('API Endpoint: NOT FOUND', 'error');
+            }
+            html += '<br><strong>Endpoint:</strong> ' + endpoint + '</div>';
+            
+            document.getElementById('apiInfo').innerHTML = html;
+        }
+        
+        async function testUpdateURL() {
+            const testUrl = document.getElementById('testUrl').value;
+            if (!testUrl) {
+                log('Please enter a URL to test', 'warning');
+                return;
+            }
+            
+            log(`Testing URL update with: "${testUrl}"`, 'info');
+            
+            const csrfToken = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || 
+                             document.querySelector('input[name="_token"]')?.value;
+            const endpoint = document.getElementById('customizeUrlForm')?.action;
+            
+            if (!csrfToken) {
+                log('❌ CSRF Token not found!', 'error');
+                return;
+            }
+            
+            if (!endpoint) {
+                log('❌ API Endpoint not found!', 'error');
+                return;
+            }
+            
+            try {
+                log(`Sending request to: ${endpoint}`, 'info');
+                log(`CSRF Token: ${csrfToken.substring(0, 20)}...`, 'info');
+                
+                const response = await fetch(endpoint, {
+                    method: 'POST',
+                    headers: {
+                        'X-CSRF-TOKEN': csrfToken,
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({ custom_url: testUrl })
+                });
+                
+                log(`Response Status: ${response.status} ${response.statusText}`, 'info');
+                
+                const contentType = response.headers.get('content-type');
+                log(`Content-Type: ${contentType}`, 'info');
+                
+                if (!contentType || !contentType.includes('application/json')) {
+                    log(`⚠️ Expected JSON but got: ${contentType}`, 'warning');
+                    const text = await response.text();
+                    log(`Response (first 100 chars): ${text.substring(0, 100)}...`, 'error');
+                    document.getElementById('testResult').innerHTML = '<div class="status error">❌ Server returned non-JSON response</div>';
+                    return;
+                }
+                
+                const data = await response.json();
+                log(`Response Data: ${JSON.stringify(data)}`, 'info');
+                
+                if (data.success) {
+                    log('✅ Success! URL updated', 'success');
+                    document.getElementById('testResult').innerHTML = '<div class="status success">✅ Test Successful!<br>Custom URL updated to: ' + data.custom_url + '</div>';
+                } else {
+                    log(`❌ Server returned success=false: ${data.message}`, 'error');
+                    if (data.errors) {
+                        log(`Errors: ${JSON.stringify(data.errors)}`, 'error');
+                    }
+                    document.getElementById('testResult').innerHTML = '<div class="status error">❌ Server Error: ' + (data.message || 'Unknown error') + '</div>';
+                }
+            } catch (error) {
+                log(`❌ Fetch Error: ${error.message}`, 'error');
+                log(`Stack: ${error.stack}`, 'error');
+                document.getElementById('testResult').innerHTML = '<div class="status error">❌ Error: ' + error.message + '</div>';
+            }
+        }
+        
+        function checkDatabase() {
+            log('Database info requires server-side check', 'warning');
+            document.getElementById('dbInfo').innerHTML = '<div class="status info">Check server logs: storage/logs/laravel.log</div>';
+        }
+        
+        // Auto check on load
+        window.addEventListener('load', function() {
+            log('Page loaded, running auto-checks...', 'info');
+            setTimeout(() => {
+                checkSystemInfo();
+                checkCSRFToken();
+                checkAPIEndpoint();
+            }, 100);
+        });
+    </script>
+</body>
+</html>

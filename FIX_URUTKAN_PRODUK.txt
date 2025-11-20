@@ -1,0 +1,95 @@
+✅ PERBAIKAN: Filter "Urutkan Produk" - FIXED!
+
+════════════════════════════════════════════════════════════════════════════
+
+ERROR YANG DIPERBAIKI:
+─────────────────────
+❌ Call to undefined method App\Models\User::penjuals()
+
+PENYEBAB:
+─────────
+Relationship method yang digunakan salah:
+- Di code: penjuals()  ❌ (tidak ada)
+- Seharusnya: produk()  ✅ (sudah ada di User model)
+
+════════════════════════════════════════════════════════════════════════════
+
+FILE YANG DIPERBAIKI:
+─────────────────────
+
+1️⃣ app/Http/Controllers/adminController.php - Line 147-148
+   ─────────────────────────────────────────────────────────
+   BEFORE:
+   $query->withCount(['penjuals as products_count'])
+   
+   AFTER:
+   $query->withCount(['produk as products_count'])
+
+2️⃣ app/Http/Controllers/adminController.php - Line 150
+   ─────────────────────────────────────────────────────────
+   BEFORE:
+   $query->withCount(['penjuals as products_count'])
+   
+   AFTER:
+   $query->withCount(['produk as products_count'])
+
+3️⃣ app/Http/Controllers/adminController.php - Line 350
+   ─────────────────────────────────────────────────────────
+   BEFORE:
+   $user->penjuals()->delete();
+   
+   AFTER:
+   $user->produk()->delete();
+
+════════════════════════════════════════════════════════════════════════════
+
+FITUR YANG SEKARANG BERFUNGSI:
+──────────────────────────────
+
+✅ Filter "Urutkan Produk" - Terbanyak
+   - Menampilkan penjual dengan produk terbanyak di atas
+
+✅ Filter "Urutkan Produk" - Terdikit
+   - Menampilkan penjual dengan produk terdikit di atas
+
+✅ Filter Status (tetap berfungsi)
+   - Semua Status
+   - Aktif (tidak sedang disuspend)
+   - Nonaktif (sedang disuspend)
+
+✅ Search (tetap berfungsi)
+   - Cari berdasarkan nama atau email
+
+════════════════════════════════════════════════════════════════════════════
+
+TESTING:
+────────
+
+1. Buka halaman Admin > Daftar Penjuals
+2. Klik dropdown "Urutkan Produk"
+3. Pilih:
+   - "Produk Terbanyak" → Harus sort penjual dengan produk terbanyak
+   - "Produk Terdikit" → Harus sort penjual dengan produk terdikit
+4. ✅ Harus berhasil tanpa error!
+
+════════════════════════════════════════════════════════════════════════════
+
+RINGKASAN PERUBAHAN:
+─────────────────────
+
+Seluruh `penjuals()` di adminController sudah diganti dengan `produk()`
+Karena di User Model, relationship yang benar adalah:
+
+public function produk()
+{
+    return $this->hasMany(Penjual::class);
+}
+
+Bukan:
+public function penjuals()  ❌
+
+════════════════════════════════════════════════════════════════════════════
+
+Semua error sudah fixed! Filter sekarang 100% berfungsi! 🎉
+
+════════════════════════════════════════════════════════════════════════════

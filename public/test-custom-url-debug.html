@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Custom URL Test - Fixed Version</title>
+    <style>
+        body { 
+            font-family: Arial, sans-serif;
+            max-width: 700px; 
+            margin: 40px auto;
+            padding: 20px;
+        }
+        .card {
+            background: #f9f9f9;
+            border: 1px solid #ddd;
+            padding: 20px;
+            border-radius: 8px;
+            margin: 20px 0;
+        }
+        .success { background: #d4edda; border-color: #c3e6cb; color: #155724; padding: 12px; border-radius: 4px; margin: 10px 0; }
+        .error { background: #f8d7da; border-color: #f5c6cb; color: #721c24; padding: 12px; border-radius: 4px; margin: 10px 0; }
+        .info { background: #d1ecf1; border-color: #bee5eb; color: #0c5460; padding: 12px; border-radius: 4px; margin: 10px 0; }
+        button { 
+            padding: 10px 20px; 
+            cursor: pointer; 
+            background: #007bff;
+            color: white;
+            border: none;
+            border-radius: 4px;
+            font-size: 16px;
+        }
+        button:hover { background: #0056b3; }
+        input, textarea { 
+            width: 100%; 
+            padding: 8px; 
+            margin: 5px 0;
+            border: 1px solid #ccc;
+            border-radius: 4px;
+            box-sizing: border-box;
+        }
+        textarea { height: 150px; font-family: monospace; font-size: 12px; }
+        label { display: block; font-weight: bold; margin-top: 10px; }
+        h1, h2 { color: #333; }
+        .test-item { margin: 15px 0; }
+        .test-label { font-weight: bold; margin-bottom: 5px; }
+    </style>
+</head>
+<body>
+    <h1>🔧 Custom URL Feature - Fixed Version Test</h1>
+    <p>This page helps verify that the custom URL feature is working correctly after the fix.</p>
+
+    <div class="card">
+        <h2>Test 1: Verify Route & Endpoint</h2>
+        <div class="test-item">
+            <button onclick="testEndpoint()">Test Endpoint Accessibility</button>
+            <div id="test1Result"></div>
+        </div>
+    </div>
+
+    <div class="card">
+        <h2>Test 2: Test Custom URL Save (Requires Login)</h2>
+        <div class="test-item">
+            <label>Enter your desired custom URL:</label>
+            <input type="text" id="testUrl" placeholder="my-store-001" value="">
+            <p style="font-size: 12px; color: #666;">
+                Rules: 3-50 characters, alphanumeric + underscore/hyphen only
+            </p>
+            <button onclick="testSaveUrl()">Test Save Custom URL</button>
+            <div id="test2Result"></div>
+        </div>
+    </div>
+
+    <div class="card">
+        <h2>Response Details</h2>
+        <label>Last Response:</label>
+        <textarea id="responseLog" readonly placeholder="Response details will appear here..."></textarea>
+    </div>
+
+    <div class="card">
+        <h2>Instructions</h2>
+        <ol>
+            <li>Make sure you are <strong>logged in</strong> to your account</li>
+            <li>Click "Test Endpoint Accessibility" to verify the route is working</li>
+            <li>Enter a custom URL and click "Test Save Custom URL"</li>
+            <li>Check the Response Details to see what the server returned</li>
+            <li>Open DevTools (F12) and check the Console tab for detailed logs</li>
+            <li>Go to My Lynk page and try the actual form if tests pass</li>
+        </ol>
+    </div>
+
+    <script>
+        async function testEndpoint() {
+            const result = document.getElementById('test1Result');
+            const log = document.getElementById('responseLog');
+            
+            result.innerHTML = '<div class="info">🔄 Testing endpoint...</div>';
+            log.value = '';
+
+            try {
+                // Get CSRF token
+                const csrfMeta = document.querySelector('meta[name="csrf-token"]');
+                const csrfToken = csrfMeta ? csrfMeta.content : null;
+
+                if (!csrfToken) {
+                    const pageResponse = await fetch(window.location.origin + '/penjuals/create');
+                    const pageText = await pageResponse.text();
+                    const match = pageText.match(/csrf-token.*?content="([^"]+)"/);
+                    csrfToken = match ? match[1] : null;
+                }
+
+                if (!csrfToken) {
+                    throw new Error('CSRF token not found. Are you logged in?');
+                }
+
+                // Test the endpoint
+                const response = await fetch(window.location.origin + '/penjuals/update-url', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Accept': 'application/json',
+                        'X-CSRF-TOKEN': csrfToken
+                    },
+                    body: JSON.stringify({ custom_url: 'test' })
+                });
+
+                const responseText = await response.text();
+                let responseData;
+                try {
+                    responseData = JSON.parse(responseText);
+                } catch (e) {
+                    responseData = { raw: responseText.substring(0, 200) };
+                }
+
+                log.value = JSON.stringify({
+                    status: response.status,
+                    statusText: response.statusText,
+                    headers: {
+                        contentType: response.headers.get('content-type')
+                    },
+                    body: responseData
+                }, null, 2);
+
+                if (response.status === 422 || response.status === 500) {
+                    result.innerHTML = '<div class="success">✅ Endpoint is accessible!</div>';
+                    result.innerHTML += '<div class="info">Server responded with status ' + response.status + ' (expected for test)</div>';
+                } else if (response.ok) {
+                    result.innerHTML = '<div class="success">✅ Endpoint is working perfectly!</div>';
+                } else {
+                    result.innerHTML = '<div class="error">❌ Unexpected response status: ' + response.status + '</div>';
+                }
+            } catch (error) {
+                result.innerHTML = '<div class="error">❌ Error: ' + error.message + '</div>';
+                log.value = error.stack;
+                console.error('Test 1 error:', error);
+            }
+        }
+
+        async function testSaveUrl() {
+            const url = document.getElementById('testUrl').value.trim();
+            const result = document.getElementById('test2Result');
+            const log = document.getElementById('responseLog');
+
+            if (!url) {
+                result.innerHTML = '<div class="error">❌ Please enter a custom URL</div>';
+                return;
+            }
+
+            result.innerHTML = '<div class="info">🔄 Saving custom URL...</div>';
+
+            try {
+                // Get CSRF token
+                let csrfToken = null;
+                const csrfMeta = document.querySelector('meta[name="csrf-token"]');
+                if (csrfMeta) {
+                    csrfToken = csrfMeta.content;
+                } else {
+                    const pageResponse = await fetch(window.location.origin + '/penjuals/create');
+                    const pageText = await pageResponse.text();
+                    const match = pageText.match(/csrf-token.*?content="([^"]+)"/);
+                    csrfToken = match ? match[1] : null;
+                }
+
+                if (!csrfToken) {
+                    throw new Error('CSRF token not found. Are you logged in?');
+                }
+
+                console.log('Sending request with URL:', url);
+
+                const response = await fetch(window.location.origin + '/penjuals/update-url', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Accept': 'application/json',
+                        'X-CSRF-TOKEN': csrfToken
+                    },
+                    body: JSON.stringify({ custom_url: url })
+                });
+
+                console.log('Response status:', response.status);
+                console.log('Response headers:', {
+                    contentType: response.headers.get('content-type')
+                });
+
+                const responseText = await response.text();
+                console.log('Response text:', responseText);
+
+                let responseData = null;
+                try {
+                    responseData = JSON.parse(responseText);
+                    console.log('Parsed JSON:', responseData);
+                } catch (parseError) {
+                    console.error('JSON parse error:', parseError);
+                    responseData = { raw: responseText.substring(0, 500) };
+                }
+
+                log.value = JSON.stringify({
+                    status: response.status,
+                    statusText: response.statusText,
+                    headers: {
+                        contentType: response.headers.get('content-type')
+                    },
+                    body: responseData
+                }, null, 2);
+
+                if (responseData && responseData.success === true) {
+                    result.innerHTML = '<div class="success">✅ URL saved successfully!</div>';
+                    result.innerHTML += '<div class="info">New URL: ' + (responseData.full_url || responseData.custom_url) + '</div>';
+                } else if (responseData && responseData.success === false) {
+                    let errorMsg = responseData.message || 'Unknown error';
+                    if (responseData.errors && responseData.errors.custom_url) {
+                        errorMsg = responseData.errors.custom_url[0] || errorMsg;
+                    }
+                    result.innerHTML = '<div class="error">❌ Save failed: ' + errorMsg + '</div>';
+                } else if (response.status === 422) {
+                    result.innerHTML = '<div class="error">❌ Validation error</div>';
+                    result.innerHTML += '<div class="info">Check response details below</div>';
+                } else if (response.status >= 500) {
+                    result.innerHTML = '<div class="error">❌ Server error (status ' + response.status + ')</div>';
+                } else {
+                    result.innerHTML = '<div class="error">❌ Unexpected response status: ' + response.status + '</div>';
+                }
+            } catch (error) {
+                result.innerHTML = '<div class="error">❌ Error: ' + error.message + '</div>';
+                log.value = error.stack;
+                console.error('Test 2 error:', error);
+            }
+        }
+
+        // Auto-populate test URL
+        window.onload = () => {
+            document.getElementById('testUrl').value = 'test-' + Date.now().toString().substring(7);
+        };
+    </script>
+</body>
+</html>

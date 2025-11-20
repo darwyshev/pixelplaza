@@ -1,0 +1,61 @@
+════════════════════════════════════════════════════════════════════════════
+🔴 ERROR DATABASE COLUMN NOT FOUND - QUICK FIX
+════════════════════════════════════════════════════════════════════════════
+
+COPY & PASTE COMMANDS BELOW:
+────────────────────────────
+
+1️⃣ RUN MIGRATION:
+─────────────────
+
+php artisan migrate
+
+
+2️⃣ VERIFY MIGRATION:
+────────────────────
+
+php artisan migrate:status
+
+
+3️⃣ CLEAR CACHE:
+────────────────
+
+php artisan cache:clear
+php artisan config:clear
+
+
+4️⃣ OPTIONAL - VERIFY COLUMNS EXIST:
+────────────────────────────────────
+
+php artisan tinker
+> \Illuminate\Support\Facades\Schema::getColumnListing('users')
+> exit
+
+
+════════════════════════════════════════════════════════════════════════════
+
+✅ AFTER MIGRATION COMPLETE:
+
+Try suspend again from admin panel:
+- Admin > Daftar Penjuals > Select seller > Kelola > Suspend
+- Should work without "column not found" error
+
+════════════════════════════════════════════════════════════════════════════
+
+❓ IF MIGRATION FAILS:
+
+1. Check Laravel version:
+   php artisan --version
+
+2. Check database connection:
+   php artisan tinker
+   > DB::connection()->getPdo()
+
+3. Check migrations table:
+   php artisan migrate:status
+
+4. If needed, rollback last migration:
+   php artisan migrate:rollback --step=1
+   php artisan migrate
+
+════════════════════════════════════════════════════════════════════════════
