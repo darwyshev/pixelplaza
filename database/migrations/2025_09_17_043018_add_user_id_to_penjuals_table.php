@@ -15,9 +15,6 @@ return new class extends Migration
             // Tambahkan kolom user_id setelah id
             $table->foreignId('user_id')->after('id')->constrained('users')->onDelete('cascade');
             
-            // Tambah kolom link jika belum ada
-            $table->string('link')->nullable()->after('deskripsi');
-            
             // Tambah index untuk performance
             $table->index('user_id');
         });
